@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import type { Product } from "../../lib/products";
 import { useCart } from "../../lib/cartContext";
 
@@ -39,8 +40,12 @@ function RelatedCard({ product }: { product: Product }) {
       href={`/products/${product.id}`}
       className="group bg-white rounded-2xl overflow-hidden border border-slate-100 hover:shadow-lg hover:-translate-y-1 transition-all duration-300"
     >
-      <div className={`h-36 bg-gradient-to-br ${product.gradient} flex items-center justify-center`}>
-        <div className={`w-14 h-14 rounded-full bg-gradient-to-br ${product.dotGradient} shadow-md group-hover:scale-110 transition-transform duration-300`} />
+      <div className={`relative h-36 bg-linear-to-br ${product.gradient} flex items-center justify-center`}>
+        {product.image ? (
+          <Image src={product.image} alt={product.name} fill sizes="25vw" className="object-cover" />
+        ) : (
+          <div className={`w-14 h-14 rounded-full bg-linear-to-br ${product.dotGradient} shadow-md group-hover:scale-110 transition-transform duration-300`} />
+        )}
       </div>
       <div className="p-4">
         <p className="text-sm font-semibold text-slate-700 leading-snug">{product.name}</p>
@@ -86,12 +91,18 @@ export default function ProductDetailClient({
 
         {/* Left — Product image */}
         <div className="sticky top-24 space-y-4">
-          <div className={`relative rounded-3xl bg-gradient-to-br ${product.gradient} h-[460px] flex items-center justify-center overflow-hidden`}>
-            <div className={`absolute w-64 h-64 rounded-full bg-gradient-to-br ${product.dotGradient} opacity-20 blur-3xl`} />
-            <div className="relative flex flex-col items-center gap-4">
-              <div className={`w-40 h-40 rounded-full bg-gradient-to-br ${product.dotGradient} shadow-2xl`} />
-              <div className={`w-24 h-4 rounded-full bg-gradient-to-br ${product.dotGradient} opacity-20 blur-sm`} />
-            </div>
+          <div className={`relative rounded-3xl bg-linear-to-br ${product.gradient} h-115 flex items-center justify-center overflow-hidden`}>
+            {product.image ? (
+              <Image src={product.image} alt={product.name} fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover rounded-3xl" />
+            ) : (
+              <>
+                <div className={`absolute w-64 h-64 rounded-full bg-linear-to-br ${product.dotGradient} opacity-20 blur-3xl`} />
+                <div className="relative flex flex-col items-center gap-4">
+                  <div className={`w-40 h-40 rounded-full bg-linear-to-br ${product.dotGradient} shadow-2xl`} />
+                  <div className={`w-24 h-4 rounded-full bg-linear-to-br ${product.dotGradient} opacity-20 blur-sm`} />
+                </div>
+              </>
+            )}
 
             {product.tag && (
               <span className="absolute top-5 left-5 px-3 py-1.5 rounded-full bg-white/80 backdrop-blur-sm text-[10px] tracking-widest uppercase font-medium text-slate-500 shadow-sm">

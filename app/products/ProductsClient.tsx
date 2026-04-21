@@ -6,6 +6,8 @@ import { products, priceRanges } from "../lib/products";
 import ProductCard from "./ProductCard";
 import FilterSidebar from "./FilterSidebar";
 
+const PAGE_SIZE = 9;
+
 export default function ProductsClient() {
   const searchParams = useSearchParams();
   const [selectedCategories, setSelectedCategories] = useState<string[]>(() => {
@@ -15,6 +17,7 @@ export default function ProductsClient() {
   const [selectedPriceRange, setSelectedPriceRange] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<"default" | "price-asc" | "price-desc">("default");
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [page, setPage] = useState(1);
 
   const filtered = useMemo(() => {
     let list = [...products];
@@ -34,16 +37,21 @@ export default function ProductsClient() {
     return list;
   }, [selectedCategories, selectedPriceRange, sortBy]);
 
+  const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
+  const paginated = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
   function toggleCategory(cat: string) {
     setSelectedCategories((prev) =>
       prev.includes(cat) ? prev.filter((c) => c !== cat) : [...prev, cat]
     );
+    setPage(1);
   }
 
   function clearFilters() {
     setSelectedCategories([]);
     setSelectedPriceRange(null);
     setSortBy("default");
+    setPage(1);
   }
 
   const hasFilters = selectedCategories.length > 0 || selectedPriceRange !== null;
@@ -86,7 +94,7 @@ export default function ProductsClient() {
 
         <select
           value={sortBy}
-          onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+          onChange={(e) => { setSortBy(e.target.value as typeof sortBy); setPage(1); }}
           className="text-sm border border-slate-200 rounded-full px-4 py-2 text-slate-500 outline-none focus:ring-2 focus:ring-violet-200 bg-white cursor-pointer"
         >
           <option value="default">Sort: Featured</option>
@@ -159,11 +167,56 @@ export default function ProductsClient() {
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
-              {filtered.map((product) => (
-                <ProductCard key={product.id} product={product} />
-              ))}
-            </div>
+            <>
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+                {paginated.map((product) => (
+                  <ProductCard key={product.id} product={product} />
+                ))}
+              </div>
+
+              {totalPages > 1 && (
+                <div className="flex items-center justify-center gap-2 mt-10">
+                  <button
+                    type="button"
+                    onClick={() => setPage((p) => p - 1)}
+                    disabled={page === 1}
+                    aria-label="Previous page"
+                    className="w-9 h-9 rounded-full border border-slate-200 flex items-center justify-center text-slate-400 hover:border-violet-300 hover:text-violet-500 disabled:opacity-30 disabled:pointer-events-none transition-colors"
+                  >
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
+                    </svg>
+                  </button>
+
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      onClick={() => setPage(n)}
+                      className={`w-9 h-9 rounded-full text-sm font-medium transition-colors ${
+                        n === page
+                          ? "bg-violet-400 text-white shadow-sm shadow-violet-100"
+                          : "border border-slate-200 text-slate-500 hover:border-violet-300 hover:text-violet-500"
+                      }`}
+                    >
+                      {n}
+                    </button>
+                  ))}
+
+                  <button
+                    type="button"
+                    onClick={() => setPage((p) => p + 1)}
+                    disabled={page === totalPages}
+                    aria-label="Next page"
+                    className="w-9 h-9 rounded-full border border-slate-200 flex items-center justify-center text-slate-400 hover:border-violet-300 hover:text-violet-500 disabled:opacity-30 disabled:pointer-events-none transition-colors"
+                  >
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+                    </svg>
+                  </button>
+                </div>
+              )}
+            </>
           )}
         </div>
       </div>

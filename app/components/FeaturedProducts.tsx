@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { products } from "../lib/products";
 import { useCart } from "../lib/cartContext";
 
@@ -26,8 +27,18 @@ export default function FeaturedProducts() {
               className="group bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5 border border-slate-100 flex flex-col"
             >
               <Link href={`/products/${p.id}`} className="block">
-                <div className={`h-52 bg-gradient-to-br ${p.gradient} flex items-center justify-center relative`}>
-                  <div className={`w-20 h-20 rounded-full bg-gradient-to-br ${p.dotGradient} shadow-md group-hover:scale-110 transition-transform duration-300`} />
+                <div className={`relative h-52 bg-linear-to-br ${p.gradient} flex items-center justify-center`}>
+                  {p.image ? (
+                    <Image
+                      src={p.image}
+                      alt={p.name}
+                      fill
+                      sizes="(max-width: 640px) 100vw, 25vw"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <div className={`w-20 h-20 rounded-full bg-linear-to-br ${p.dotGradient} shadow-md group-hover:scale-110 transition-transform duration-300`} />
+                  )}
                   {p.tag && (
                     <span className="absolute top-4 left-4 px-3 py-1 rounded-full text-[10px] tracking-widest uppercase font-medium bg-white/70 text-slate-600">
                       {p.tag}

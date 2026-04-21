@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import type { Product } from "../lib/products";
 import { useCart } from "../lib/cartContext";
 
@@ -26,14 +27,26 @@ export default function ProductCard({ product }: { product: Product }) {
   return (
     <div className="group bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5 border border-slate-100">
       {/* Product image area */}
-      <Link href={`/products/${product.id}`} className={`relative h-56 bg-gradient-to-br ${product.gradient} flex items-center justify-center overflow-hidden`}>
-        {/* Decorative ring */}
-        <div className={`absolute w-40 h-40 rounded-full bg-gradient-to-br ${product.dotGradient} opacity-20 blur-xl`} />
-        {/* Product visual */}
-        <div className="relative flex flex-col items-center gap-3">
-          <div className={`w-24 h-24 rounded-full bg-gradient-to-br ${product.dotGradient} shadow-lg group-hover:scale-105 transition-transform duration-300`} />
-          <div className={`w-12 h-3 rounded-full bg-gradient-to-br ${product.dotGradient} opacity-30 blur-sm`} />
-        </div>
+      <Link href={`/products/${product.id}`} className={`relative h-56 bg-linear-to-br ${product.gradient} flex items-center justify-center overflow-hidden`}>
+        {product.image ? (
+          <Image
+            src={product.image}
+            alt={product.name}
+            fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+            className="object-cover"
+          />
+        ) : (
+          <>
+            {/* Decorative ring */}
+            <div className={`absolute w-40 h-40 rounded-full bg-linear-to-br ${product.dotGradient} opacity-20 blur-xl`} />
+            {/* Product visual */}
+            <div className="relative flex flex-col items-center gap-3">
+              <div className={`w-24 h-24 rounded-full bg-linear-to-br ${product.dotGradient} shadow-lg group-hover:scale-105 transition-transform duration-300`} />
+              <div className={`w-12 h-3 rounded-full bg-linear-to-br ${product.dotGradient} opacity-30 blur-sm`} />
+            </div>
+          </>
+        )}
 
         {/* Tag badge */}
         {product.tag && (
